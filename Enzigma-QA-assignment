@@ -1,0 +1,22 @@
+const { Builder, By, until } = require('selenium-webdriver');
+
+async function debugElementInteraction() {
+    let driver = await new Builder().forBrowser('chrome').build();
+    try {
+        // Assume a test page is available at this URL with a form and a 'Submit' button
+        // The button might appear after some delay or be nested within other elements.
+        await driver.get('http://www.example.com/form-with-submit');
+
+        //FIX 1: Used more specific locator (E.g. xpath to find text)
+        //Fix 2: Used an explicit wait to ensure the element is interactive
+        let submitButton = await driver.wait(until.elementLocated(By.xpath("//button[contains(text(), 'Submit')]")), 10000);
+        await driver.wait(until.elementIsVisible(submitButton), 10000);
+        await driver.wait(until.elementIsEnabled(submitButton), 10000);
+        
+        await submitButton.click();
+        console.log('Attempted to click button.');
+        // In a real scenario, an assertion would follow here.
+    } finally {
+        await driver.quit();
+    }
+}
